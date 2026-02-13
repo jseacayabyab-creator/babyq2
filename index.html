@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lovey</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Montserrat',sans-serif;
+    background:url('norr.jpg') no-repeat center center fixed;
+    background-size:cover;
+    margin:0;
+    overflow:hidden;
+    color:white;
+}
+
+.container{
+    position:relative;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.message{
+    font-family:'Great Vibes',cursive;
+    font-size:3em;
+    margin:20px;
+}
+
+.submessage{
+    font-size:1.2em;
+    margin-bottom:20px;
+}
+
+button{
+    padding:10px 22px;
+    border:2px solid #ff1493;
+    background:transparent;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#ff1493;
+}
+
+/* POPUP */
+.popup{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:.4s;
+    z-index:10;
+}
+
+.popup.show{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.popup-box{
+    background:#fff0f6;
+    padding:40px 60px;
+    border-radius:20px;
+    text-align:center;
+    animation:pop .4s ease;
+}
+
+.popup-box h2{
+    font-family:'Great Vibes',cursive;
+    font-size:3rem;
+    color:#ff1493;
+}
+
+@keyframes pop{
+    from{transform:scale(.5);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+/* HEARTS */
+.heart{
+    position:absolute;
+    pointer-events:none;
+    animation:explode 1.5s ease-out forwards;
+}
+
+@keyframes explode{
+    0%{
+        transform:translate(0,0) scale(.5);
+        opacity:1
+    }
+    100%{
+        transform:translate(var(--x),var(--y)) scale(1.4);
+        opacity:0
+    }
+}
+</style>
+</head>
+
+<body> 
+<div class="container">
+    <h1 class="message">Happy Valentines, Lovey!</h1>
+    <p class="submessage">I LOVE YOU SO MUCH 💖</p>
+    <button id="loveBtn">CLICK ME</button>
+</div>
+
+<!-- POPUP MESSAGE -->
+<div class="popup" id="popup">
+    <div class="popup-box">
+        <h2>i love you so much, babyq 💖</h2>
+    </div>
+</div>
+
+<script>
+let clickCount=0;
+const btn=document.getElementById("loveBtn");
+const container=document.querySelector(".container");
+const popup=document.getElementById("popup");
+
+function heartPoint(t, scale=12){
+    const x = scale * 16 * Math.pow(Math.sin(t),3);
+    const y = -scale * (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    return {x, y};
+}
+
+btn.addEventListener("click",(e)=>{
+    clickCount++;
+
+    fireworks(e.clientX, e.clientY, 15);
+
+    if(clickCount<6){
+
+        if(clickCount===1){
+            const r=btn.getBoundingClientRect();
+            const c=container.getBoundingClientRect();
+            btn.style.position="absolute";
+            btn.style.left=(r.left-c.left)+"px";
+            btn.style.top=(r.top-c.top)+"px";
+        }
+
+        moveButton();
+
+    }else{
+
+        heartFireworks(window.innerWidth/2, window.innerHeight/2, 60);
+
+        // SHOW POPUP instead of redirect
+        setTimeout(()=>{
+            popup.classList.add("show");
+        },1200);
+    }
+});
+
+function moveButton(){
+    const x=Math.random()*(container.clientWidth-btn.offsetWidth);
+    const y=Math.random()*(container.clientHeight-btn.offsetHeight);
+    btn.style.left=x+"px";
+    btn.style.top=y+"px";
+    btn.textContent="Catch me 😘";
+}
+
+function fireworks(x, y, count=20){
+    for(let i=0;i<count;i++){
+        const h=document.createElement('div');
+        h.className='heart';
+        h.textContent='💖';
+        h.style.left=x+'px';
+        h.style.top=y+'px';
+        h.style.fontSize=(8+Math.random()*12)+'px';
+
+        const angle=Math.random()*Math.PI*2;
+        const dist=60+Math.random()*120;
+        h.style.setProperty('--x',Math.cos(angle)*dist+'px');
+        h.style.setProperty('--y',Math.sin(angle)*dist+'px');
+
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),1500);
+    }
+}
+
+function heartFireworks(centerX, centerY, count=40){
+    for(let i=0;i<count;i++){
+        const h=document.createElement('div');
+        h.className='heart';
+        h.textContent='💖';
+        h.style.left=centerX+'px';
+        h.style.top=centerY+'px';
+
+        const sizeOptions = [12, 18, 24, 30];
+        h.style.fontSize = sizeOptions[Math.floor(Math.random()*sizeOptions.length)] + 'px';
+
+        const t = Math.random()*Math.PI*2;
+        const {x, y} = heartPoint(t, 15 + Math.random()*15);
+
+        h.style.setProperty('--x', x+'px');
+        h.style.setProperty('--y', y+'px');
+
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),2000);
+    }
+}
+</script>
+</body>
+</html>
